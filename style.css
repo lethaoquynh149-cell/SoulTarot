@@ -1,0 +1,348 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    background: linear-gradient(145deg, #ffe4ed 0%, #ffd9e6 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+}
+
+.tarot-app {
+    max-width: 1400px;
+    width: 100%;
+    background-color: #fff0f5;
+    border-radius: 2rem;
+    box-shadow: 0 25px 45px rgba(255, 105, 180, 0.25), 0 8px 18px rgba(0,0,0,0.05);
+    overflow: hidden;
+}
+
+/* HEADER */
+.header {
+    background: linear-gradient(95deg, #ffa6b7, #ffc0cf);
+    padding: 1.2rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 2px solid #ff93aa;
+}
+.logo-area h1 {
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: #fff2f5;
+    letter-spacing: -0.5px;
+    text-shadow: 2px 2px 6px rgba(190, 70, 100, 0.3);
+}
+.logo-area p {
+    font-size: 0.8rem;
+    color: #ffeef2;
+    font-weight: 500;
+    margin-top: 4px;
+}
+.header-badge {
+    background: rgba(255, 245, 245, 0.3);
+    backdrop-filter: blur(4px);
+    padding: 0.5rem 1.2rem;
+    border-radius: 60px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #fff0f3;
+    border: 1px solid rgba(255,255,240,0.6);
+}
+
+/* MAIN GRID: trái + phải */
+.main-grid {
+    display: grid;
+    grid-template-columns: 1fr 2.2fr;
+    gap: 1.8rem;
+    padding: 2rem 2rem 1.8rem;
+}
+
+/* LEFT PANEL (LỊCH SỬ) */
+.left-panel {
+    background: #fff9fc;
+    border-radius: 1.8rem;
+    padding: 1.5rem 1.2rem;
+    box-shadow: 0 10px 20px rgba(255, 110, 150, 0.1);
+    border: 1px solid #ffd9e4;
+}
+.section-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #cf7b9c;
+    border-left: 5px solid #ff99b4;
+    padding-left: 15px;
+    margin-bottom: 1.3rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+}
+.clear-history-btn {
+    background: #ffe2ec;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 50px;
+    color: #c95c82;
+    font-weight: 500;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.clear-history-btn:hover {
+    background: #ffc0d0;
+    color: #a13e60;
+}
+.history-list {
+    max-height: 500px;
+    overflow-y: auto;
+    padding-right: 6px;
+}
+.history-item {
+    background: #fff5f8;
+    margin-bottom: 12px;
+    padding: 12px 15px;
+    border-radius: 1.2rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 1px solid #ffe2ed;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+}
+.history-item:hover {
+    background: #ffeef4;
+    border-color: #ffb7cb;
+    transform: translateX(4px);
+}
+.history-theme {
+    font-weight: 700;
+    color: #b15478;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.history-cards {
+    font-size: 0.7rem;
+    color: #e2a1ba;
+    margin-top: 6px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.history-time {
+    font-size: 0.65rem;
+    color: #e2a1ba;
+    margin-top: 6px;
+}
+.empty-history {
+    text-align: center;
+    padding: 40px 20px;
+    color: #e2a5bd;
+    font-style: italic;
+}
+
+/* RIGHT PANEL: chọn chủ đề + 3 lá bài + giải nghĩa */
+.right-panel {
+    background: #fff9fc;
+    border-radius: 1.8rem;
+    padding: 1.8rem 1.8rem;
+    box-shadow: 0 10px 25px rgba(255, 110, 150, 0.12);
+    border: 1px solid #ffd9e4;
+}
+.theme-selector {
+    background: #fff1f6;
+    padding: 1rem 1.2rem;
+    border-radius: 1.5rem;
+    margin-bottom: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+.theme-label {
+    font-weight: 600;
+    color: #b5567a;
+    font-size: 1.1rem;
+}
+.theme-dropdown {
+    background: white;
+    border: 1px solid #ffbfce;
+    border-radius: 3rem;
+    padding: 0.6rem 1.2rem;
+    font-size: 1rem;
+    font-weight: 500;
+    color: #aa5c7c;
+    outline: none;
+    cursor: pointer;
+    width: 180px;
+}
+.draw-btn {
+    background: linear-gradient(115deg, #ffa5bc, #ff8aab);
+    border: none;
+    padding: 0.7rem 1.6rem;
+    border-radius: 60px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: white;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: 0.25s;
+    box-shadow: 0 8px 14px rgba(255, 80, 120, 0.3);
+}
+.draw-btn:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(115deg, #ff97b2, #ff759b);
+}
+/* 3 lá bài với hình ảnh */
+.cards-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-evenly;
+    gap: 1.2rem;
+    margin: 1.8rem 0 2rem;
+}
+.tarot-card {
+    flex: 1;
+    min-width: 160px;
+    background: #fff6fa;
+    border-radius: 1.5rem;
+    padding: 1rem 0.8rem;
+    text-align: center;
+    box-shadow: 0 12px 24px rgba(0,0,0,0.05);
+    border: 1px solid #ffe0ea;
+    transition: all 0.2s;
+}
+.card-image {
+    width: 100%;
+    max-width: 140px;
+    height: auto;
+    border-radius: 12px;
+    margin-bottom: 0.8rem;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+.card-image:hover {
+    transform: scale(1.02);
+}
+.card-name {
+    font-weight: 800;
+    font-size: 1rem;
+    color: #b34e74;
+    margin: 0.5rem 0 0.2rem;
+}
+.card-meaning-short {
+    font-size: 0.75rem;
+    color: #8f5972;
+    line-height: 1.4;
+    padding: 0 0.3rem;
+}
+.interpretation-area {
+    background: #fff1f6;
+    border-radius: 1.5rem;
+    padding: 1.2rem 1.5rem;
+    margin-top: 1rem;
+    border-left: 5px solid #ff99b4;
+}
+.interpretation-title {
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: #b15478;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.interpretation-text {
+    color: #9b6a82;
+    line-height: 1.5;
+    font-size: 0.95rem;
+}
+.placeholder-msg {
+    text-align: center;
+    padding: 2rem;
+    color: #e2a1ba;
+}
+
+/* FOOTER */
+.footer {
+    background: #ffd0db;
+    padding: 1.2rem 2rem;
+    border-top: 1px solid #ffbfce;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.8rem;
+    color: #b75f81;
+}
+.footer-left, .footer-right {
+    line-height: 1.5;
+}
+.footer-left {
+    font-weight: 500;
+}
+.footer-right {
+    text-align: right;
+}
+.developer-names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.25rem 0;
+}
+.developer-names span {
+    background: rgba(255,245,245,0.6);
+    padding: 0.1rem 0.5rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+}
+.hotline {
+    margin-top: 0.3rem;
+    font-weight: 500;
+}
+.hotline i {
+    margin-right: 6px;
+}
+
+/* Responsive */
+@media (max-width: 700px) {
+    .footer {
+        flex-direction: column;
+        text-align: center;
+    }
+    .footer-right {
+        text-align: center;
+    }
+    .developer-names {
+        justify-content: center;
+    }
+    .main-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+    .cards-container {
+        flex-direction: column;
+        align-items: center;
+    }
+}
