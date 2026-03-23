@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>SoulTarot – Rút 3 lá bài Tarot theo chủ đề</title>
+    <!-- Google Font & Font Awesome 6 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- External CSS from GitHub (raw link) -->
+    <link rel="https://raw.githubusercontent.com/lethaoquynh149-cell/SoulTarot/fe57ee23cf395ff489232e33171bdeb59666995c/style.css">
+</head>
+<body>
+<div class="tarot-app">
+    <!-- HEADER -->
+    <div class="header">
+        <div class="logo-area">
+            <h1><i class="fas fa-moon"></i> SoulTarot</h1>
+            <p>Kết nối tâm hồn – 78 lá bài hình ảnh</p>
+        </div>
+        <div class="header-badge">
+            <i class="fas fa-crystal-ball"></i> Chọn chủ đề · Rút 3 lá
+        </div>
+    </div>
+
+    <div class="main-grid">
+        <!-- VÙNG TRÁI: Lịch sử -->
+        <div class="left-panel">
+            <div class="section-title">
+                <i class="fas fa-history"></i>
+                <span>Lịch sử rút bài</span>
+            </div>
+            <div class="history-header">
+                <span style="font-size:0.75rem; color:#e29bb6;"><i class="fas fa-hand-point-right"></i> Nhấn để xem lại</span>
+                <button class="clear-history-btn" id="clearHistoryBtn"><i class="fas fa-trash-alt"></i> Xóa lịch sử</button>
+            </div>
+            <div id="historyContainer" class="history-list">
+                <div class="empty-history"><i class="fas fa-crystal-ball"></i> Chưa có lượt rút nào.</div>
+            </div>
+        </div>
+
+        <!-- VÙNG PHẢI: Chọn chủ đề + hiển thị 3 lá + giải nghĩa -->
+        <div class="right-panel">
+            <div class="theme-selector">
+                <span class="theme-label"><i class="fas fa-feather-alt"></i> Chủ đề cần rút:</span>
+                <select id="themeSelect" class="theme-dropdown">
+                    <option value="love">💖 Tình yêu & các mối quan hệ</option>
+                    <option value="career">💼 Công việc & sự nghiệp</option>
+                    <option value="finance">💰 Tài chính & của cải</option>
+                    <option value="health">🌿 Sức khỏe & tinh thần</option>
+                    <option value="spirit">✨ Phát triển bản thân</option>
+                </select>
+                <button class="draw-btn" id="drawThreeBtn"><i class="fas fa-hand-sparkles"></i> Rút 3 lá bài</button>
+            </div>
+
+            <!-- Khu vực hiển thị 3 lá bài -->
+            <div id="threeCardsArea" class="cards-container">
+                <div class="placeholder-msg" style="width:100%;">✨ Hãy chọn chủ đề và nhấn "Rút 3 lá bài" để nhận thông điệp từ SoulTarot ✨</div>
+            </div>
+
+            <!-- Khu vực giải nghĩa tổng thể -->
+            <div id="interpretationArea" class="interpretation-area" style="display: none;">
+                <div class="interpretation-title"><i class="fas fa-comment-dots"></i> Giải nghĩa tổng thể</div>
+                <div id="interpretationText" class="interpretation-text"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <div class="footer-left">
+            <div><i class="far fa-copyright"></i> 2025 SoulTarot – Bộ bài 78 lá hình ảnh</div>
+            <div class="developer-names">
+                <p>Được phát triển bởi:</p>
+                <span>Trần Thanh Huyền</span>
+                <span>Nguyễn Lâm Hoàng Phúc</span>
+                <span>Lê Thảo Quỳnh</span>
+                <span>Vũ Thị Minh Thư</span>
+                <span>Nguyễn Hoàng Ngọc Trang</span>
+            </div>
+        </div>
+        <div class="footer-right">
+            <div class="hotline"><i class="fas fa-phone-alt"></i> Hotline hỗ trợ: 0936 195 037 &nbsp;|&nbsp; 0346 480 980</div>
+            <div style="margin-top: 6px;"><i class="fas fa-envelope"></i> soultarot@support.com</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // BỘ BÀI TAROT ĐẦY ĐỦ 78 LÁ VỚI HÌNH ẢNH (RIDER-WAITE-SMITH)
+    // --------------------------------------------------------------
+    const tarotDeck = [
+        // MAJOR ARCANA (22 lá)
+        { id: 0, name: "The Fool", meaning: "Khởi đầu mới, tự do, ngây thơ.", image: "https://upload.wikimedia.org/wikipedia/commons/9/90/RWS_Tarot_00_Fool.jpg" },
+        { id: 1, name: "The Magician", meaning: "Sáng tạo, ý chí, biến ước mơ thành hiện thực.", image: "https://upload.wikimedia.org/wikipedia/commons/d/de/RWS_Tarot_01_Magician.jpg" },
+        { id: 2, name: "The High Priestess", meaning: "Trực giác, bí ẩn, lắng nghe nội tâm.", image: "https://upload.wikimedia.org/wikipedia/commons/8/88/RWS_Tarot_02_High_Priestess.jpg" },
+        { id: 3, name: "The Empress", meaning: "Sự màu mỡ, tình yêu thương, sáng tạo.", image: "https://upload.wikimedia.org/wikipedia/commons/a/af/RWS_Tarot_03_Empress.jpg" },
+        { id: 4, name: "The Emperor", meaning: "Quyền lực, kỷ luật, nền tảng vững chắc.", image: "https://upload.wikimedia.org/wikipedia/commons/c/c3/RWS_Tarot_04_Emperor.jpg" },
+        { id: 5, name: "The Hierophant", meaning: "Truyền thống, niềm tin, sự hướng dẫn.", image: "https://upload.wikimedia.org/wikipedia/commons/8/8d/RWS_Tarot_05_Hierophant.jpg" },
+        { id: 6, name: "The Lovers", meaning: "Tình yêu, sự lựa chọn, hòa hợp.", image: "https://upload.wikimedia.org/wikipedia/commons/3/3a/RWS_Tarot_06_Lovers.jpg" },
+        { id: 7, name: "The Chariot", meaning: "Chiến thắng, kiểm soát, quyết tâm.", image: "https://upload.wikimedia.org/wikipedia/commons/9/9b/RWS_Tarot_07_Chariot.jpg" },
+        { id: 8, name: "Strength", meaning: "Can đảm, lòng trắc ẩn, kiên nhẫn.", image: "https://upload.wikimedia.org/wikipedia/commons/f/f5/RWS_Tarot_08_Strength.jpg" },
+        { id: 9, name: "The Hermit", meaning: "Suy ngẫm, tìm kiếm chân lý, hướng nội.", image: "https://upload.wikimedia.org/wikipedia/commons/4/4d/RWS_Tarot_09_Hermit.jpg" },
+        { id: 10, name: "Wheel of Fortune", meaning: "Thay đổi, vận may, chu kỳ.", image: "https://upload.wikimedia.org/wikipedia/commons/3/3c/RWS_Tarot_10_Wheel_of_Fortune.jpg" },
+        { id: 11, name: "Justice", meaning: "Công bằng, nhân quả, sự thật.", image: "https://upload.wikimedia.org/wikipedia/commons/e/e0/RWS_Tarot_11_Justice.jpg" },
+        { id: 12, name: "The Hanged Man", meaning: "Buông bỏ, hy sinh, nhìn nhận mới.", image: "https://upload.wikimedia.org/wikipedia/commons/2/2b/RWS_Tarot_12_Hanged_Man.jpg" },
+        { id: 13, name: "Death", meaning: "Kết thúc, chuyển đổi, tái sinh.", image: "https://upload.wikimedia.org/wikipedia/commons/d/d7/RWS_Tarot_13_Death.jpg" },
+        { id: 14, name: "Temperance", meaning: "Cân bằng, kiên nhẫn, hài hòa.", image: "https://upload.wikimedia.org/wikipedia/commons/f/f8/RWS_Tarot_14_Temperance.jpg" },
+        { id: 15, name: "The Devil", meaning: "Ràng buộc, vật chất, bóng tối.", image: "https://upload.wikimedia.org/wikipedia/commons/5/55/RWS_Tarot_15_Devil.jpg" },
+        { id: 16, name: "The Tower", meaning: "Đổ vỡ, thay đổi đột ngột, thức tỉnh.", image: "https://upload.wikimedia.org/wikipedia/commons/5/53/RWS_Tarot_16_Tower.jpg" },
+        { id: 17, name: "The Star", meaning: "Hy vọng, cảm hứng, niềm tin.", image: "https://upload.wikimedia.org/wikipedia/commons/d/db/RWS_Tarot_17_Star.jpg" },
+        { id: 18, name: "The Moon", meaning: "Vô thức, giấc mơ, trực giác.", image: "https://upload.wikimedia.org/wikipedia/commons/7/7f/RWS_Tarot_18_Moon.jpg" },
+        { id: 19, name: "The Sun", meaning: "Thành công, niềm vui, năng lượng tích cực.", image: "https://upload.wikimedia.org/wikipedia/commons/1/17/RWS_Tarot_19_Sun.jpg" },
+        { id: 20, name: "Judgement", meaning: "Thức tỉnh, tha thứ, tái sinh.", image: "https://upload.wikimedia.org/wikipedia/commons/d/dd/RWS_Tarot_20_Judgement.jpg" },
+        { id: 21, name: "The World", meaning: "Hoàn thành, viên mãn, thành tựu.", image: "https://upload.wikimedia.org/wikipedia/commons/f/ff/RWS_Tarot_21_World.jpg" },
+        
+        // MINOR ARCANA - WANDS (14 lá)
+        { id: 22, name: "Ace of Wands", meaning: "Khởi đầu sáng tạo, đam mê, năng lượng.", image: "https://upload.wikimedia.org/wikipedia/commons/1/11/Wands01.jpg" },
+        { id: 23, name: "Two of Wands", meaning: "Lên kế hoạch, tầm nhìn, quyết định.", image: "https://upload.wikimedia.org/wikipedia/commons/0/0f/Wands02.jpg" },
+        { id: 24, name: "Three of Wands", meaning: "Mở rộng, hợp tác, chờ đợi kết quả.", image: "https://upload.wikimedia.org/wikipedia/commons/f/ff/Wands03.jpg" },
+        { id: 25, name: "Four of Wands", meaning: "Ăn mừng, ổn định, về nhà.", image: "https://upload.wikimedia.org/wikipedia/commons/a/a4/Wands04.jpg" },
+        { id: 26, name: "Five of Wands", meaning: "Xung đột, cạnh tranh, thử thách.", image: "https://upload.wikimedia.org/wikipedia/commons/9/9d/Wands05.jpg" },
+        { id: 27, name: "Six of Wands", meaning: "Chiến thắng, công nhận, thành công.", image: "https://upload.wikimedia.org/wikipedia/commons/3/3b/Wands06.jpg" },
+        { id: 28, name: "Seven of Wands", meaning: "Bảo vệ quan điểm, kiên trì.", image: "https://upload.wikimedia.org/wikipedia/commons/e/e4/Wands07.jpg" },
+        { id: 29, name: "Eight of Wands", meaning: "Hành động nhanh, tin tức, tiến triển.", image: "https://upload.wikimedia.org/wikipedia/commons/6/6b/Wands08.jpg" },
+        { id: 30, name: "Nine of Wands", meaning: "Kiên cường, phòng thủ, cuối cùng.", image: "https://upload.wikimedia.org/wikipedia/commons/e/e7/Wands09.jpg" },
+        { id: 31, name: "Ten of Wands", meaning: "Gánh nặng, trách nhiệm, áp lực.", image: "https://upload.wikimedia.org/wikipedia/commons/0/0b/Wands10.jpg" },
+        { id: 32, name: "Page of Wands", meaning: "Khám phá, nhiệt huyết, tin tốt.", image: "https://upload.wikimedia.org/wikipedia/commons/6/6a/Wands11.jpg" },
+        { id: 33, name: "Knight of Wands", meaning: "Phiêu lưu, đam mê, bốc đồng.", image: "https://upload.wikimedia.org/wikipedia/commons/1/16/Wands12.jpg" },
+        { id: 34, name: "Queen of Wands", meaning: "Tự tin, năng lượng, quyến rũ.", image: "https://upload.wikimedia.org/wikipedia/commons/0/0d/Wands13.jpg" },
+        { id: 35, name: "King of Wands", meaning: "Lãnh đạo, tầm nhìn, uy quyền.", image: "https://upload.wikimedia.org/wikipedia/commons/c/ce/Wands14.jpg" },
+        
+        // MINOR ARCANA - CUPS (14 lá)
+        { id: 36, name: "Ace of Cups", meaning: "Tình yêu mới, cảm xúc dạt dào.", image: "https://upload.wikimedia.org/wikipedia/commons/3/36/Cups01.jpg" },
+        { id: 37, name: "Two of Cups", meaning: "Kết nối, tình yêu đôi lứa.", image: "https://upload.wikimedia.org/wikipedia/commons/f/f8/Cups02.jpg" },
+        { id: 38, name: "Three of Cups", meaning: "Ăn mừng, tình bạn, niềm vui.", image: "https://upload.wikimedia.org/wikipedia/commons/7/7a/Cups03.jpg" },
+        { id: 39, name: "Four of Cups", meaning: "Thờ ơ, trầm tư, cơ hội bỏ lỡ.", image: "https://upload.wikimedia.org/wikipedia/commons/3/35/Cups04.jpg" },
+        { id: 40, name: "Five of Cups", meaning: "Mất mát, hối tiếc, tập trung vào tiêu cực.", image: "https://upload.wikimedia.org/wikipedia/commons/d/d7/Cups05.jpg" },
+        { id: 41, name: "Six of Cups", meaning: "Hoài niệm, quá khứ, sự ngây thơ.", image: "https://upload.wikimedia.org/wikipedia/commons/1/17/Cups06.jpg" },
+        { id: 42, name: "Seven of Cups", meaning: "Ảo tưởng, nhiều lựa chọn, mơ mộng.", image: "https://upload.wikimedia.org/wikipedia/commons/a/ae/Cups07.jpg" },
+        { id: 43, name: "Eight of Cups", meaning: "Bỏ đi, tìm kiếm ý nghĩa.", image: "https://upload.wikimedia.org/wikipedia/commons/6/60/Cups08.jpg" },
+        { id: 44, name: "Nine of Cups", meaning: "Mãn nguyện, ước nguyện thành hiện thực.", image: "https://upload.wikimedia.org/wikipedia/commons/2/24/Cups09.jpg" },
+        { id: 45, name: "Ten of Cups", meaning: "Hạnh phúc gia đình, viên mãn.", image: "https://upload.wikimedia.org/wikipedia/commons/8/84/Cups10.jpg" },
+        { id: 46, name: "Page of Cups", meaning: "Tin nhắn yêu thương, sáng tạo.", image: "https://upload.wikimedia.org/wikipedia/commons/a/ad/Cups11.jpg" },
+        { id: 47, name: "Knight of Cups", meaning: "Lãng mạn, lời cầu hôn, cảm xúc.", image: "https://upload.wikimedia.org/wikipedia/commons/f/fa/Cups12.jpg" },
+        { id: 48, name: "Queen of Cups", meaning: "Trực giác, đồng cảm, dịu dàng.", image: "https://upload.wikimedia.org/wikipedia/commons/6/62/Cups13.jpg" },
+        { id: 49, name: "King of Cups", meaning: "Kiểm soát cảm xúc, khôn ngoan.", image: "https://upload.wikimedia.org/wikipedia/commons/0/04/Cups14.jpg" },
+        
+        // MINOR ARCANA - SWORDS (14 lá)
+        { id: 50, name: "Ace of Swords", meaning: "Sự thật, lý trí, quyết đoán.", image: "https://upload.wikimedia.org/wikipedia/commons/1/1a/Swords01.jpg" },
+        { id: 51, name: "Two of Swords", meaning: "Bế tắc, lưỡng lự, tránh né.", image: "https://upload.wikimedia.org/wikipedia/commons/9/9e/Swords02.jpg" },
+        { id: 52, name: "Three of Swords", meaning: "Đau lòng, mất mát, tổn thương.", image: "https://upload.wikimedia.org/wikipedia/commons/0/02/Swords03.jpg" },
+        { id: 53, name: "Four of Swords", meaning: "Nghỉ ngơi, hồi phục, tĩnh tâm.", image: "https://upload.wikimedia.org/wikipedia/commons/b/bf/Swords04.jpg" },
+        { id: 54, name: "Five of Swords", meaning: "Xung đột, thắng thua, cay đắng.", image: "https://upload.wikimedia.org/wikipedia/commons/2/23/Swords05.jpg" },
+        { id: 55, name: "Six of Swords", meaning: "Vượt qua khó khăn, chuyển tiếp.", image: "https://upload.wikimedia.org/wikipedia/commons/2/29/Swords06.jpg" },
+        { id: 56, name: "Seven of Swords", meaning: "Lừa dối, chiến thuật, cô lập.", image: "https://upload.wikimedia.org/wikipedia/commons/3/34/Swords07.jpg" },
+        { id: 57, name: "Eight of Swords", meaning: "Bị mắc kẹt, giới hạn, nỗi sợ.", image: "https://upload.wikimedia.org/wikipedia/commons/a/a7/Swords08.jpg" },
+        { id: 58, name: "Nine of Swords", meaning: "Lo âu, ác mộng, tuyệt vọng.", image: "https://upload.wikimedia.org/wikipedia/commons/2/2f/Swords09.jpg" },
+        { id: 59, name: "Ten of Swords", meaning: "Kết thúc đau đớn, sụp đổ.", image: "https://upload.wikimedia.org/wikipedia/commons/d/d4/Swords10.jpg" },
+        { id: 60, name: "Page of Swords", meaning: "Tò mò, cảnh giác, thông tin mới.", image: "https://upload.wikimedia.org/wikipedia/commons/4/4c/Swords11.jpg" },
+        { id: 61, name: "Knight of Swords", meaning: "Hành động nhanh, thẳng thắn, xung phong.", image: "https://upload.wikimedia.org/wikipedia/commons/b/b0/Swords12.jpg" },
+        { id: 62, name: "Queen of Swords", meaning: "Độc lập, lý trí, sắc sảo.", image: "https://upload.wikimedia.org/wikipedia/commons/d/d4/Swords13.jpg" },
+        { id: 63, name: "King of Swords", meaning: "Trí tuệ, công lý, uy quyền.", image: "https://upload.wikimedia.org/wikipedia/commons/3/33/Swords14.jpg" },
+        
+        // MINOR ARCANA - PENTACLES (14 lá)
+        { id: 64, name: "Ace of Pentacles", meaning: "Cơ hội vật chất, thịnh vượng.", image: "https://upload.wikimedia.org/wikipedia/commons/f/fd/Pents01.jpg" },
+        { id: 65, name: "Two of Pentacles", meaning: "Cân bằng, thích ứng, đa nhiệm.", image: "https://upload.wikimedia.org/wikipedia/commons/9/9f/Pents02.jpg" },
+        { id: 66, name: "Three of Pentacles", meaning: "Hợp tác, kỹ năng, xây dựng.", image: "https://upload.wikimedia.org/wikipedia/commons/4/42/Pents03.jpg" },
+        { id: 67, name: "Four of Pentacles", meaning: "Ổn định, kiểm soát, keo kiệt.", image: "https://upload.wikimedia.org/wikipedia/commons/3/35/Pents04.jpg" },
+        { id: 68, name: "Five of Pentacles", meaning: "Khó khăn tài chính, thiếu thốn.", image: "https://upload.wikimedia.org/wikipedia/commons/9/96/Pents05.jpg" },
+        { id: 69, name: "Six of Pentacles", meaning: "Cho và nhận, hào phóng, công bằng.", image: "https://upload.wikimedia.org/wikipedia/commons/a/a6/Pents06.jpg" },
+        { id: 70, name: "Seven of Pentacles", meaning: "Kiên nhẫn, đầu tư, chờ đợi.", image: "https://upload.wikimedia.org/wikipedia/commons/6/6a/Pents07.jpg" },
+        { id: 71, name: "Eight of Pentacles", meaning: "Học nghề, chăm chỉ, tỉ mỉ.", image: "https://upload.wikimedia.org/wikipedia/commons/4/49/Pents08.jpg" },
+        { id: 72, name: "Nine of Pentacles", meaning: "Thành tựu, tự do, xa hoa.", image: "https://upload.wikimedia.org/wikipedia/commons/f/f0/Pents09.jpg" },
+        { id: 73, name: "Ten of Pentacles", meaning: "Gia sản, truyền thống, an cư.", image: "https://upload.wikimedia.org/wikipedia/commons/4/42/Pents10.jpg" },
+        { id: 74, name: "Page of Pentacles", meaning: "Học hỏi, tham vọng, cơ hội.", image: "https://upload.wikimedia.org/wikipedia/commons/e/ec/Pents11.jpg" },
+        { id: 75, name: "Knight of Pentacles", meaning: "Kiên nhẫn, chăm chỉ, đáng tin cậy.", image: "https://upload.wikimedia.org/wikipedia/commons/d/d5/Pents12.jpg" },
+        { id: 76, name: "Queen of Pentacles", meaning: "Nuôi dưỡng, thực tế, chăm sóc.", image: "https://upload.wikimedia.org/wikipedia/commons/8/88/Pents13.jpg" },
+        { id: 77, name: "King of Pentacles", meaning: "Giàu có, an toàn, quản lý.", image: "https://upload.wikimedia.org/wikipedia/commons/1/1c/Pents14.jpg" }
+    ];
+
+    // Lưu lịch sử: mỗi mục gồm { themeKey, themeName, cards: [card1, card2, card3], timestamp }
+    let historyList = [];
+
+    // DOM elements
+    const themeSelect = document.getElementById('themeSelect');
+    const drawBtn = document.getElementById('drawThreeBtn');
+    const threeCardsArea = document.getElementById('threeCardsArea');
+    const interpretationAreaDiv = document.getElementById('interpretationArea');
+    const interpretationTextSpan = document.getElementById('interpretationText');
+    const historyContainer = document.getElementById('historyContainer');
+    const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+
+    // Helper: lấy thời gian ngắn
+    function getTimeStamp() {
+        const now = new Date();
+        return `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')} - ${now.getDate()}/${now.getMonth()+1}`;
+    }
+
+    // Rút 3 lá bài khác nhau (ngẫu nhiên không trùng lặp)
+    function drawThreeDistinctCards() {
+        let shuffled = [...tarotDeck];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return shuffled.slice(0, 3);
+    }
+
+    // Tạo lời giải nghĩa tổng thể dựa trên chủ đề và 3 lá bài
+    function generateInterpretation(themeKey, cards) {
+        const themeNames = {
+            love: "Tình yêu & các mối quan hệ",
+            career: "Công việc & sự nghiệp",
+            finance: "Tài chính & của cải",
+            health: "Sức khỏe & tinh thần",
+            spirit: "Phát triển bản thân"
+        };
+        const themeName = themeNames[themeKey] || "chủ đề bạn chọn";
+        
+        // Lấy tên và ý nghĩa chính của từng lá
+        const cardMeanings = cards.map(c => `${c.name}: ${c.meaning}`).join("; ");
+        
+        // Tạo nội dung giải nghĩa dựa trên chủ đề và cảm hứng từ các lá
+        let advice = "";
+        if (themeKey === "love") {
+            advice = "Trong tình yêu, ba lá bài này nhấn mạnh sự cân bằng, lắng nghe trái tim và đối thoại chân thành. Hãy để tình cảm tự nhiên phát triển, đừng vội vàng áp đặt.";
+        } else if (themeKey === "career") {
+            advice = "Về sự nghiệp, những lá bài khuyến khích bạn tận dụng sự sáng tạo và kiên trì. Có thể sắp tới có cơ hội thay đổi hoặc thăng tiến, hãy tự tin nắm bắt.";
+        } else if (themeKey === "finance") {
+            advice = "Tài chính đang trong giai đoạn cần quản lý cẩn trọng. Hãy đầu tư vào những giá trị bền vững, tránh mạo hiểm. Vận may sẽ đến từ sự chuẩn bị kỹ lưỡng.";
+        } else if (themeKey === "health") {
+            advice = "Sức khỏe cả về thể chất lẫn tinh thần đều cần được chăm sóc. Các lá bài nhắc nhở bạn nghỉ ngơi, thiền định và duy trì lối sống lành mạnh.";
+        } else {
+            advice = "Trên hành trình phát triển bản thân, bạn đang có những bước tiến quan trọng. Hãy tin vào trực giác, học hỏi từ những trải nghiệm và nuôi dưỡng đam mê.";
+        }
+        
+        return `🌟 Chủ đề: <strong>${themeName}</strong><br><br>📜 Ba lá bài bạn rút: ${cardMeanings}<br><br>✨ <strong>Thông điệp dành cho bạn:</strong> ${advice} <br> Hãy nhìn nhận mọi việc với tâm thế cởi mở, những lá bài là kim chỉ nam để bạn khám phá sâu hơn câu chuyện của mình.`;
+    }
+
+    // Hiển thị 3 lá bài và giải nghĩa lên giao diện
+    function renderThreeCardsAndInterpretation(cards, themeKey) {
+        // Xây dựng HTML cho 3 lá (có hình ảnh)
+        let cardsHtml = '';
+        cards.forEach(card => {
+            cardsHtml += `
+                <div class="tarot-card">
+                    <img class="card-image" src="${card.image}" alt="${card.name}" loading="lazy">
+                    <div class="card-name">${card.name}</div>
+                    <div class="card-meaning-short">${card.meaning}</div>
+                </div>
+            `;
+        });
+        threeCardsArea.innerHTML = cardsHtml;
+        
+        // Tạo giải nghĩa và hiển thị
+        const interpretation = generateInterpretation(themeKey, cards);
+        interpretationTextSpan.innerHTML = interpretation;
+        interpretationAreaDiv.style.display = 'block';
+    }
+
+    // Thêm lượt rút vào lịch sử (lưu đủ 3 lá và chủ đề)
+    function addToHistory(themeKey, themeName, cards) {
+        const record = {
+            themeKey: themeKey,
+            themeName: themeName,
+            cards: cards,
+            timestamp: getTimeStamp()
+        };
+        historyList.unshift(record);
+        if (historyList.length > 8) historyList.pop();
+        updateHistoryUI();
+    }
+
+    // Cập nhật giao diện lịch sử (hiển thị chủ đề + tên 3 lá)
+    function updateHistoryUI() {
+        if (!historyContainer) return;
+        if (historyList.length === 0) {
+            historyContainer.innerHTML = `<div class="empty-history"><i class="fas fa-crystal-ball"></i> Chưa có lượt rút nào.<br>Hãy chọn chủ đề và rút 3 lá đầu tiên!</div>`;
+            return;
+        }
+        let html = '';
+        historyList.forEach((item, idx) => {
+            const cardNames = item.cards.map(c => c.name.split(' ')[0]).join(', '); // lấy tên ngắn
+            html += `
+                <div class="history-item" data-index="${idx}">
+                    <div class="history-theme"><i class="fas fa-tag"></i> ${item.themeName}</div>
+                    <div class="history-cards"><i class="fas fa-layer-group"></i> ${cardNames}</div>
+                    <div class="history-time"><i class="far fa-clock"></i> ${item.timestamp}</div>
+                </div>
+            `;
+        });
+        historyContainer.innerHTML = html;
+        
+        // Gắn sự kiện click cho từng item lịch sử
+        document.querySelectorAll('.history-item').forEach(el => {
+            const idx = parseInt(el.getAttribute('data-index'));
+            el.addEventListener('click', () => {
+                const record = historyList[idx];
+                if (record) {
+                    renderThreeCardsAndInterpretation(record.cards, record.themeKey);
+                    themeSelect.value = record.themeKey;
+                }
+            });
+        });
+    }
+
+    // Xóa toàn bộ lịch sử
+    function clearHistory() {
+        historyList = [];
+        updateHistoryUI();
+        threeCardsArea.innerHTML = `<div class="placeholder-msg" style="width:100%;">✨ Hãy chọn chủ đề và nhấn "Rút 3 lá bài" để nhận thông điệp từ SoulTarot ✨</div>`;
+        interpretationAreaDiv.style.display = 'none';
+    }
+
+    // Xử lý rút bài chính
+    function handleDraw() {
+        const themeKey = themeSelect.value;
+        let themeName = "";
+        switch(themeKey) {
+            case 'love': themeName = "💖 Tình yêu & các mối quan hệ"; break;
+            case 'career': themeName = "💼 Công việc & sự nghiệp"; break;
+            case 'finance': themeName = "💰 Tài chính & của cải"; break;
+            case 'health': themeName = "🌿 Sức khỏe & tinh thần"; break;
+            case 'spirit': themeName = "✨ Phát triển bản thân"; break;
+            default: themeName = "Chủ đề chung";
+        }
+        
+        const threeCards = drawThreeDistinctCards();
+        renderThreeCardsAndInterpretation(threeCards, themeKey);
+        addToHistory(themeKey, themeName, threeCards);
+    }
+
+    // Gán sự kiện
+    drawBtn.addEventListener('click', handleDraw);
+    clearHistoryBtn.addEventListener('click', clearHistory);
+    
+    // Khởi tạo
+    threeCardsArea.innerHTML = `<div class="placeholder-msg" style="width:100%;">✨ Hãy chọn chủ đề và nhấn "Rút 3 lá bài" để nhận thông điệp từ SoulTarot ✨</div>`;
+    interpretationAreaDiv.style.display = 'none';
+    updateHistoryUI();
+</script>
+</body>
+</html>
